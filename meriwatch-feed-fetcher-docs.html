@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Meriwatch Feed Fetcher — Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e14;
+      --surface: #111820;
+      --border: #1e2d3d;
+      --accent: #00d4aa;
+      --accent2: #007bff;
+      --text: #c8d4e0;
+      --muted: #4a6078;
+      --heading: #e8f0f8;
+      --tag-bg: #0d2035;
+      --tag-border: #1a4060;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      padding: 3.5rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--tag-bg);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h1 {
+      font-family: var(--sans);
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      color: var(--heading);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .tagline {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 400;
+      max-width: 560px;
+    }
+
+    .nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav a {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.3rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      transition: all 0.15s;
+      letter-spacing: 0.05em;
+    }
+
+    .nav a:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--tag-bg);
+    }
+
+    section {
+      padding: 3rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-child { border-bottom: none; }
+
+    h2 {
+      font-family: var(--sans);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--heading);
+      letter-spacing: -0.01em;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    h2::before {
+      content: attr(data-num);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--tag-bg);
+      border: 1px solid var(--accent);
+      padding: 0.1rem 0.4rem;
+      border-radius: 2px;
+    }
+
+    p { margin-bottom: 1rem; color: var(--text); }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 1.5rem 1.75rem;
+      margin: 1.5rem 0;
+    }
+
+    .info-card h3 {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+
+    .info-card p { margin: 0; font-size: 0.95rem; }
+
+    .code-block {
+      background: #060b10;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.25rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #7ec8e3;
+      overflow-x: auto;
+      margin: 1rem 0;
+      line-height: 1.8;
+    }
+
+    .code-block .comment { color: var(--muted); }
+    .code-block .key { color: var(--accent); }
+    .code-block .val { color: #f0a070; }
+
+    .field-grid {
+      display: grid;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .field {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      align-items: start;
+      gap: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .field { grid-template-columns: 1fr; }
+    }
+
+    .field-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .field-value {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--heading);
+      word-break: break-all;
+    }
+
+    .field-value .highlight { color: var(--accent); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.88rem;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      padding: 0.6rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .status {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+    }
+
+    .status.yes { background: rgba(0,212,170,0.12); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+    .status.no  { background: rgba(74,96,120,0.15); color: var(--muted);  border: 1px solid var(--border); }
+
+    /* Notification channel chips */
+    .channels {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.25rem 0;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 2px;
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    .contact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-box p { margin: 0; font-size: 0.95rem; }
+    .contact-box .email {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      padding: 0.5rem 1.25rem;
+      border-radius: 2px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .contact-box .email:hover {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    footer {
+      padding: 2rem 0;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">Feed Fetcher</div>
+    <h1>Meri<span>watch</span> Feed Fetcher</h1>
+    <p class="tagline">Automated feed fetcher that monitors webpages and feeds for changes, then delivers notifications to email, Microsoft Teams, and webhooks.</p>
+  </header>
+
+  <nav class="nav">
+    <a href="#identity">Identity</a>
+    <a href="#purpose">Purpose</a>
+    <a href="#sources">Sources</a>
+    <a href="#notifications">Notifications</a>
+    <a href="#behavior">Behavior</a>
+    <a href="#crawl-policy">Crawl Policy</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <!-- Identity -->
+  <section id="identity">
+    <h2 data-num="01">Bot Identity</h2>
+    <p>The following strings uniquely identify all traffic generated by Meriwatch Feed Fetcher. These values are registered with Cloudflare's Verified Bot program under the <strong>Feed Fetcher</strong> category — bots that retrieve updates from feeds to power readers or alerting applications.</p>
+
+    <div class="field-grid">
+      <div class="field">
+        <span class="field-label">User-Agent</span>
+        <span class="field-value"><span class="highlight">MeriwatchFeedFetcher</span>/1.0 (+https://jmadhavarapu.github.io/merihelp.bot/bot)</span>
+      </div>
+      <div class="field">
+        <span class="field-label">UA Substring</span>
+        <span class="field-value"><span class="highlight">MeriwatchFeedFetcher</span></span>
+      </div>
+      <div class="field">
+        <span class="field-label">rDNS Suffix</span>
+        <span class="field-value"><span class="highlight">.crawler.merihelp.bot</span></span>
+      </div>
+      <div class="field">
+        <span class="field-label">Bot Category</span>
+        <span class="field-value">Feed Fetcher</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Verification</span>
+        <span class="field-value">Cloudflare Verified Bots Program</span>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>FCrDNS Verification</h3>
+      <p>All egress IPs used by Meriwatch Feed Fetcher have PTR records resolving to <code>*.crawler.merihelp.bot</code>. Forward-confirmed reverse DNS (FCrDNS) lookups resolve back to the same IP, confirming authenticity.</p>
+    </div>
+  </section>
+
+  <!-- Purpose -->
+  <section id="purpose">
+    <h2 data-num="02">Purpose</h2>
+    <p>Meriwatch Feed Fetcher is an automated change-detection and feed-polling service. It periodically fetches target URLs — including RSS/Atom feeds, JSON feeds, and monitored web pages — and compares responses against a stored baseline to detect meaningful changes.</p>
+    <p>When a change is detected, the fetcher dispatches notifications to configured downstream channels including email, Microsoft Teams, and outbound webhooks. It does not store, republish, or redistribute the content of monitored pages beyond what is necessary to compute a diff and generate a notification summary.</p>
+  </section>
+
+  <!-- Sources -->
+  <section id="sources">
+    <h2 data-num="03">Monitored Sources</h2>
+    <p>The fetcher is configured to poll the following categories of sources:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Source Type</th>
+          <th>Format</th>
+          <th>Examples</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>RSS / Atom Feeds</td>
+          <td>XML</td>
+          <td>News feeds, blog updates, press releases</td>
+        </tr>
+        <tr>
+          <td>JSON Feeds</td>
+          <td>JSON</td>
+          <td>API endpoints, data dashboards</td>
+        </tr>
+        <tr>
+          <td>ERCOT Public Data</td>
+          <td>XML / JSON / CSV</td>
+          <td>Grid status, LMP pricing, load forecasts</td>
+        </tr>
+        <tr>
+          <td>Web Page Snapshots</td>
+          <td>HTML</td>
+          <td>Public pages monitored for content changes</td>
+        </tr>
+        <tr>
+          <td>Podcast Feeds</td>
+          <td>RSS / XML</td>
+          <td>Episode listings, metadata updates</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="info-card">
+      <h3>Polling Frequency</h3>
+      <p>Default poll interval is <strong>15 minutes</strong> per source. Feeds that advertise a <code>ttl</code> or <code>Cache-Control: max-age</code> value are respected — the fetcher will not poll more frequently than the source requests.</p>
+    </div>
+  </section>
+
+  <!-- Notifications -->
+  <section id="notifications">
+    <h2 data-num="04">Notification Channels</h2>
+    <p>When a change is detected, Meriwatch Feed Fetcher dispatches alerts to one or more of the following channels depending on configuration:</p>
+
+    <div class="channels">
+      <span class="chip">📧 Email</span>
+      <span class="chip">💬 Microsoft Teams</span>
+      <span class="chip">🔗 Outbound Webhooks</span>
+      <span class="chip">📡 Slack</span>
+      <span class="chip">🌐 HTTP POST Endpoints</span>
+    </div>
+
+    <div class="info-card">
+      <h3>Notification Content</h3>
+      <p>Notifications include the source URL, timestamp of change, a brief diff summary, and a direct link to the changed resource. Full page content is never forwarded — only a concise summary of what changed.</p>
+    </div>
+
+    <p>All outbound notification traffic originates from Merihelp infrastructure, not from the fetcher's crawl IPs. Webhook destinations are operator-configured and not disclosed publicly.</p>
+  </section>
+
+  <!-- Behavior -->
+  <section id="behavior">
+    <h2 data-num="05">Behavior &amp; Capabilities</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Behavior</th>
+          <th>Status</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Respects <code>robots.txt</code></td>
+          <td><span class="status yes">YES</span></td>
+          <td>Fully honors Disallow and Crawl-delay directives</td>
+        </tr>
+        <tr>
+          <td>Respects <code>ttl</code> / <code>Cache-Control</code></td>
+          <td><span class="status yes">YES</span></td>
+          <td>Never polls faster than the source advertises</td>
+        </tr>
+        <tr>
+          <td>Sends conditional requests</td>
+          <td><span class="status yes">YES</span></td>
+          <td>Uses <code>If-None-Match</code> / <code>If-Modified-Since</code> to avoid redundant transfers</td>
+        </tr>
+        <tr>
+          <td>Executes JavaScript</td>
+          <td><span class="status yes">YES</span></td>
+          <td>Some sources require browser rendering to access data</td>
+        </tr>
+        <tr>
+          <td>Submits forms / logs in</td>
+          <td><span class="status yes">YES</span></td>
+          <td>Some sources require authentication or form interaction to reach public data</td>
+        </tr>
+        <tr>
+          <td>Stores full page content</td>
+          <td><span class="status yes">YES</span></td>
+          <td>Full response body is retained and forwarded to the downstream pipeline</td>
+        </tr>
+        <tr>
+          <td>Follows redirects</td>
+          <td><span class="status yes">YES</span></td>
+          <td>Up to 5 hops</td>
+        </tr>
+        <tr>
+          <td>IP ranges disclosed</td>
+          <td><span class="status yes">YES</span></td>
+          <td>Available on request; all IPs have valid PTR records</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Crawl Policy -->
+  <section id="crawl-policy">
+    <h2 data-num="06">Crawl Policy</h2>
+    <p>Meriwatch Feed Fetcher is designed to be a polite, low-impact fetcher. The following headers are sent on every request:</p>
+
+    <div class="code-block">
+<span class="key">User-Agent:</span>       <span class="val">MeriwatchFeedFetcher/1.0 (+https://jmadhavarapu.github.io/merihelp.bot/bot)</span>
+<span class="key">From:</span>             <span class="val">bot@meriwatch.bot</span>
+<span class="key">Accept:</span>           <span class="val">application/rss+xml, application/atom+xml, application/json, text/html, */*</span>
+<span class="key">Accept-Encoding:</span>  <span class="val">gzip, deflate, br</span>
+<span class="key">If-None-Match:</span>    <span class="val">&lt;etag from previous response, when available&gt;</span>
+<span class="key">If-Modified-Since:</span> <span class="val">&lt;last fetch timestamp, when available&gt;</span>
+<span class="comment"># Default poll interval: 15 minutes. Crawl-delay and ttl are always respected.</span>
+    </div>
+
+    <div class="info-card">
+      <h3>Opt-Out / Rate Limiting</h3>
+      <p>To block Meriwatch Feed Fetcher, add the following to your <code>robots.txt</code>:</p>
+      <br>
+      <code>User-agent: MeriwatchFeedFetcher<br>Disallow: /</code>
+      <br><br>
+      <p style="margin:0">To request custom rate limits, a permanent block, or removal from monitoring, contact us at the address below.</p>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2 data-num="07">Contact</h2>
+    <p>For questions about Meriwatch Feed Fetcher, reports of unexpected behavior, or takedown / rate-limit requests:</p>
+
+    <div class="contact-box">
+      <div>
+        <p><strong style="color:var(--heading)">Meriwatch Bot Team</strong></p>
+        <p style="font-size:0.88rem; color:var(--muted); margin-top:0.25rem">We respond to all bot-related inquiries within 2 business days.</p>
+      </div>
+      <a href="mailto:bot@meriwatch.bot" class="email">bot@meriwatch.bot</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2025 Meriwatch · Feed Fetcher</span>
+    <span>Last updated: <span id="updated"></span></span>
+    <a href="https://jmadhavarapu.github.io/merihelp.bot/bot">Documentation</a>
+  </footer>
+
+</div>
+<script>
+  const d = new Date();
+  document.getElementById('updated').textContent =
+    d.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
+</script>
+</body>
+</html>
